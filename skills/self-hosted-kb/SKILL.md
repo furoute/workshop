@@ -3,10 +3,10 @@ name: self-hosted-kb
 title: 自建知识库（Office 文件 → 可查可点的本地 RAG）
 description: Use when 把一堆 Word/Excel/PPT/PDF 做成可检索可点开的本地知识库（FTS5 + 向量双路）。
 tags: [knowledge-base, fts5, rag, embedding, rrf, obsidian, dedup, triage, office, everything, ollama]
-version: "4.0"
+version: "4.1"
 created: 2026-10-24
-updated: 2026-10-28
-status: 一次完整实践记录（含 10-27~10-28 调优全过程）
+updated: 2026-12-09
+status: 完整实践记录（含 10-27~10-28 调优、12-09 Office 三件套切块方法论）
 author: 蓝莓(Hermes) · Codex(台式机) · 绒毛(muse-cloud) 绘图
 license: MIT
 ---
