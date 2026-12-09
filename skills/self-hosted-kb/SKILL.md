@@ -502,20 +502,20 @@ WHERE source_relpath LIKE '%<项目关键词>%' AND text LIKE '%<金额数字>%'
 
 ---
 
-## 七之二、Windows 上"找文件"的两把刀：Everything 与 WinShun（并排）
+### 7.4 Windows 上"找文件"的两把刀：Everything 与 WinShun（并排）
 
 > **前提：Windows + NTFS 方案。Linux/macOS 不是这套，那边用 `grep` / `find` / shell 脚本。**
 > 两个都已独立发布为技能：`everything-http-search`、`winshun-file-search`，本仓库有副本。
 > **它们是并排关系，不是替代关系 —— 一个管"名字"，一个管"正文"。**
 
-### 7.4.1 分工一句话
+#### 7.4.1 分工一句话
 
 ```
 Everything   全盘 133 万文件，0.02 秒按名字找      → 你只记得文件名
 WinShun      29.5 万项，能搜正文、能拼音             → 你只记得里面写了什么
 ```
 
-### 7.4.2 能力对照（实测同机同批查询）
+#### 7.4.2 能力对照（实测同机同批查询）
 
 | 维度 | Everything | WinShun |
 |---|---|---|
@@ -534,7 +534,7 @@ WinShun      29.5 万项，能搜正文、能拼音             → 你只记得
 
 **⇒ 但 WinShun 要把目录一个个加进 `[Index] Folders=`，**没加的就搜不到**（这就是上节失败的根因之一）。
 
-### 7.4.3 各自的开机自启（都不是同一套）
+#### 7.4.3 各自的开机自启（都不是同一套）
 
 ```
 Everything   启动文件夹放 .lnk，参数 -startup -minimized
@@ -545,7 +545,7 @@ WinShun      面板开关会建计划任务 \WinShun，LogonTrigger
 
 **⇒ 通用教训：**查 Windows 自启必须三处都看 —— Run 键、启动文件夹、计划任务。**
 
-### 7.4.4 什么时候用哪个
+#### 7.4.4 什么时候用哪个
 
 | 你在问什么 | 用哪个 |
 |---|---|
@@ -559,9 +559,9 @@ WinShun      面板开关会建计划任务 \WinShun，LogonTrigger
 
 ---
 
-## 七之三、Everything 作为"找文件"的一把刀（原章节）
+### 7.5 Everything 作为"找文件"的一把刀
 
-### 7.5.1 为什么不点 UI
+#### 7.5.1 为什么不点 UI
 
 因为要**能被 agent 调用**——走 HTTP API（`http://127.0.0.1:8089`），一行 curl 就能查。
 
@@ -573,11 +573,11 @@ WinShun      面板开关会建计划任务 \WinShun，LogonTrigger
 问"X 这个方案讲了什么"    → 知识库检索（切块 + 向量）
 ```
 
-### 7.5.2 装一次，开机就能查（别每次手动启）
+#### 7.5.2 装一次，开机就能查（别每次手动启）
 
 **关键认知：agent 不该依赖"人先手工点开 Everything"。** 开机自启 + 静默托盘 + HTTP 常开，这三件事一起配好，之后 `curl http://127.0.0.1:8089` 随叫随到。
 
-#### 五个 ini 键 = 三个必须 + 两个可选
+##### 7.5.2.1 五个 ini 键 = 三个必须 + 两个可选
 
 ```ini
 # ── 三个必须 ──
@@ -597,7 +597,7 @@ minimize_to_tray=1                # ini 里有这个键，但界面页没有对�
 > 界面上真正要勾的只有两个：**后台运行(B)** + **显示托盘图标(I)**。
 > 「开机启动」不在选项页里（便携版没有），要靠启动文件夹放快捷方式。
 
-#### 启动文件夹放快捷方式（带 `-minimized`）
+##### 7.5.2.2 启动文件夹放快捷方式（带 `-minimized`）
 
 ```powershell
 $exe = "C:\Program Files\Everything\Everything.exe"
@@ -609,7 +609,7 @@ $s.Arguments = "-startup -minimized"; $s.WindowStyle = 7
 $s.Save()
 ```
 
-#### 重启后这样验
+##### 7.5.2.3 重启后这样验
 
 ```powershell
 Get-Process Everything                              # 有进程
@@ -619,7 +619,7 @@ Get-NetTCPConnection -LocalPort 8089 -State Listen  # 1 条
 
 **实测**：重启后 **1–4 分钟**就绪（热重启约 1.5 分钟，智能插座冷启动约 4 分钟），无任何弹窗，8089 立即可查。
 
-#### SSH 里临时拉起（只在被误退出时用）
+##### 7.5.2.4 SSH 里临时拉起（只在被误退出时用）
 
 普通 `Start-Process` 起的进程会被 SSH 断连带走，必须投交互会话：
 
@@ -633,7 +633,7 @@ schtasks /run /tn "Everything-HTTP"
 
 > **托盘类配置的坑**：从 SSH 启的进程在隔离 session 里建不出托盘图标，设了 `minimize_to_tray=1` 会直接退出，日志 `tray icon error: os error -2147467259`（E_FAIL）。改完这类配置让用户自己点图标启动。
 
-### 7.5.3 三条铁律
+#### 7.5.3 三条铁律
 
 **① 不加盘符 = 搜全部已索引的盘**。别自己缩范围——你以为"肯定在某块盘"，它偏在外接硬盘里。
 
@@ -700,7 +700,7 @@ schtasks /run /tn "Everything-HTTP"
 **关键：链接必须写在正文，不能写在 YAML**——frontmatter 里的 Markdown 永远不渲染，只显示原始字符串。
 
 ```markdown
-### 来源链接
+### 10.1 来源链接
 | 标记 | doc_id | 文件 | SHA-256 |
 |---|---|---|---|
 | 主体 | SRC-xxxxxxxx | 📕 [某某中标通知书.pdf](file:///<盘符>/<URL编码路径>) | xxxx… |
