@@ -239,6 +239,18 @@ P1 站外三件套做完后的复测结果（方法与完整记录见 acp-lite �
 - **通用主线（业界共识）**：每个引擎的检索面不同（引用数据：ChatGPT 偏 Wikipedia，Perplexity 偏 Reddit 与技术源，Google AI 偏 Wikipedia / YouTube / Reddit）；做法的依赖顺序是**先收录（技术可达、被索引）→ 再实体清晰（一个权威定义页、事实处处一致）→ 最后可摘取（能被整句摘走的陈述）**。通用品类的主载体是 Reddit、Wikipedia、YouTube、评测与榜单站。
 - **本节是开发者/代码品类的特例**：本体住 GitHub，是这个品类在国外的自然主载体；国内额外用 **Gitee 镜像 + CSDN 原创**，这两个是**品类附加项，不是通用结论**——消费、本地生活等品类不要照搬，应回到上面的通用载体。
 
+**品类 → 主载体平台对照（2026-12-10 版）**：
+
+| 品类 | 国外主载体 | 国内主载体 |
+|---|---|---|
+| 开发 / AI 应用（本案） | GitHub、dev.to、Hacker News | Gitee、CSDN、掘金、知乎 |
+| 电商 / 消费品 | Reddit、YouTube、Wikipedia、评测与榜单站（TechRadar、PCMag、NerdWallet 等） | 小红书、知乎、什么值得买 |
+| B2B / 企业软件 | G2、Capterra、LinkedIn、Wikipedia | 知乎、36氪等行业媒体（经验值/待验证） |
+| 旅游 / 文旅 | TripAdvisor、YouTube、Reddit | 小红书、马蜂窝、携程、抖音 |
+| 本地生活 / 餐饮 | Yelp、TripAdvisor、Google 商家资料 | 大众点评、美团、小红书、地图商家页（经验值/待验证） |
+
+注：**载体选择取决于各引擎实际引用的语料，不是平台名气**。国外行有引用数据支撑（Profound 3,000 万引用分析：Perplexity 引用前列为 Reddit、YouTube、Gartner、Yelp、LinkedIn、TripAdvisor、G2；ChatGPT 前列为 Wikipedia、Reddit、G2、TechRadar；LinkedIn 在职业类问题上跨引擎第一）；国内行除开发品类为本案实测外，其余多为**经验值/待验证**，落地前先用干净样本抽查目标引擎到底引谁。
+
 把战场切到国内后，口径要拆成两条线分开测：**传统搜索引擎**（百度 / 必应中国 / 360）与**国内 AI 服务**（千问 / 豆包 / Kimi / DeepSeek）。达标标准（fu 定）：裸关键词「ACP Lite」不给任何提示，能映射到 GitHub 仓库地址即算成。
 
 **搜索引擎干净实测（未登录、无历史，裸词 × 3 引擎）**：
