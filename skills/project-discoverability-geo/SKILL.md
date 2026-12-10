@@ -272,27 +272,55 @@ P1 站外三件套做完后的复测结果（方法与完整记录见 acp-lite �
 
 **验证纪律**：一律访客/隐身模式、不带自己 cookie——带登录态测等于自己查自己，数据作废。
 
-### ACP-lite 载体清单（2026-12-10，本案全部已发布载体）
+### 实操案例：ACP-lite 的 GEO 推广全记录（2026-10-16 起，持续更新）
 
-| 载体 | 链接 | 对应引擎 / 用途 |
-|---|---|---|
-| GitHub 仓库（本体） | https://github.com/furoute/acp-lite | 必应可直达（裸词第 1–2 位）；千问引用源主力 |
-| Gitee 镜像 | 链接待补（2026-12-10 建立） | 国内代码托管，给百度 / 360 的国内爬虫一个可达入口（品类附加） |
-| CSDN 文章 | 链接待补（2026-12-10 发布） | 百度权重站内内容 + CSDN 站内搜索（品类附加） |
-| 掘金文章 | https://juejin.cn/post/7696835478806069248 | 已被 360（第 3–4 位）、必应（第 8–9 位）收录露面 |
-| 知乎专栏 ×2 | https://zhuanlan.zhihu.com/p/2094431499420489537 ；https://zhuanlan.zhihu.com/p/2100547022524773844 | 开头映射句齐备；历次复测未在引擎首页露面，属长尾载体 |
-| dev.to（英文） | https://dev.to/fu_jun_f808a5e1cce91795ee/how-do-ai-agents-on-different-computers-talk-to-each-other-i-built-a-tiny-open-source-fix-4dk7 | 国外线；曾被豆包经 TeckDeck 转载版引用 |
-| 微信公众号 ×6 | 见下 | 微信生态内传播与搜一搜；对开放搜索引擎贡献有限（历次复测未露面） |
-| workshop 本页 | https://github.com/furoute/workshop/blob/main/skills/project-discoverability-geo/SKILL.md | 方法论沉淀，本身也是 GitHub 载体 |
+这一节不是方法论口号，是一个真实小项目从零开始的全部推广动作：每一步有日期、有链接可查、有效果读数可对。后来人照着做，知道每一步为什么做、做完看什么数。项目是开发者/代码品类（ACP-lite，Agent Connect Personal，https://github.com/furoute/acp-lite ），达标标准（fu 定）：裸关键词「ACP Lite」不给任何提示，能映射到 GitHub 仓库地址即算成。
 
-公众号 6 篇（前 5 篇均已带完整「全名 + 仓库地址」映射）：
+**动作时间线**：
 
-1. 2026-10-16 核心篇《两台电脑上的AI Agent怎么互相发消息？我做了个开源小项目》 https://mp.weixin.qq.com/s/rWElYy3p1k4PU9_PTMFu_w
-2. 2026-11-02 本地知识库篇 https://mp.weixin.qq.com/s/csKPV1O0GeK9qmOY5FKBcg
-3. 2026-11-10 DeepSeek superagent 实测篇 https://mp.weixin.qq.com/s/njJN6GdczNiaOHuM9ioCkg
-4. 2026-11-13 本地小模型篇 https://mp.weixin.qq.com/s/0ldkihxS1MKq-5_46StcTg
-5. 2026-11-23 AI 浏览器方法论篇 https://mp.weixin.qq.com/s/mgLyOKkEqUIRv4cSQEdqeQ
-6. 2026-12-10《电脑关机了，怎么自己醒过来？》 链接待补
+1. **2026-10-16 仓库内封口**：README 补 FAQ、横向对比表、开头全名+消歧声明；仓库根放 `llms.txt`；中英双语 README 同步。
+2. **2026-10-16 站外首发（同日三发）**：dev.to 英文实战文、知乎/掘金中文实战文、公众号核心篇——同一底稿按平台调性改写，不是纯复制。
+3. **2026-10-16 起 awesome-list 投稿**：`masstensor/awesome-agent-collaborate-tools#5`、`alainux/awesome-agent-workflows#2` 在途；`bloo-mind/awesome-multi-agent-systems#16` 被拒（理由：无外部影响证据）——教训：没有第三方使用证据前，背书渠道投了也白投。
+4. **2026-11-02 互链补齐**：acp-lite 与 workshop 双向链接合入（commit `98549ed`），Round 1 复测同日见效（见下方读数）。
+5. **2026-12-10 公众号系列补映射句**：5 篇存量相关文逐篇补齐「全名 + 仓库地址」并逐篇核验线上生效（每篇用掉 1/3 次官方修改机会）；同日新发第 6 篇。
+6. **2026-12-10 新增国内载体**：Gitee 镜像（从 GitHub 导入，README 顶部注明主仓库）+ CSDN 原创文——给百度/360 的爬虫一个够得到的入口（链接落地后补入下表）。
+7. **复测节奏**：2026-12-11 至 12-14 每天约 13:00 轻量复查新载体收录；2026-12-15 月度全量复测；此后每月 15 日。
+
+**载体明细 · 国外线**：
+
+| 平台 | 发了什么（标题 / 日期） | 链接 | 对应引擎 / 用途 | 当前读数 |
+|---|---|---|---|---|
+| GitHub（本体） | 仓库本体：README（FAQ / 对比表 / 消歧声明）+ `llms.txt`，2026-10-16 封口 | https://github.com/furoute/acp-lite | 一切检索的落点；必应、千问可直达 | 必应中国裸词第 1–2 位；千问访客引用源主力 |
+| dev.to | 英文实战文《How Do AI Agents on Different Computers Talk to Each Other? I Built a Tiny Open-Source Fix》，2026-10-16 | https://dev.to/fu_jun_f808a5e1cce91795ee/how-do-ai-agents-on-different-computers-talk-to-each-other-i-built-a-tiny-open-source-fix-4dk7 | Google 与英文 AI 检索 | Round 1 搜索第 4 位进索引；豆包曾引用其 TeckDeck 转载版 |
+| awesome-list | 2 个 PR 在途、1 个被拒（见时间线第 3 步） | 见 acp-lite 仓库 GEO 记录 | 第三方背书 | 未收录；无外部影响前不重投被拒的那家 |
+| workshop（本仓） | 与 acp-lite 双向互链，2026-11-02 | https://github.com/furoute/workshop | GitHub 站内互链、方法论沉淀 | 已合入并核验 |
+
+**载体明细 · 国内线**：
+
+| 平台 | 发了什么（标题 / 日期） | 链接 | 对应引擎 / 用途 | 当前读数 |
+|---|---|---|---|---|
+| 掘金 | 中文实战文《两台电脑上的 AI Agent 怎么互相发消息？我做了个开源小项目》，2026-10-16 | https://juejin.cn/post/7696835478806069248 | 360、必应已收录；字节系候选 | 360 第 3–4 位、必应第 8–9 位露面 |
+| 知乎专栏 | 核心实战文（与掘金同题），2026-10-16；及系列文一篇 | https://zhuanlan.zhihu.com/p/2094431499420489537 ；https://zhuanlan.zhihu.com/p/2100547022524773844 | 百度候选载体、知乎站内 | 开头映射句齐备；历次复测未上引擎首页 |
+| 微信公众号 | 系列 6 篇，逐篇见下 | 见下 | 微信生态传播与搜一搜 | 对开放搜索引擎历次未露面；映射句 2026-12-10 全部补齐 |
+| Gitee | GitHub 镜像仓库，2026-12-10 建立 | 链接待补 | 百度 / 360 可抓的国内代码托管入口（品类附加） | 待 12-11 起每日复查 |
+| CSDN | 原创文《两台电脑上的 AI Agent 怎么互相发消息？我做了个开源小项目 ACP-lite》，2026-12-10 | 链接待补 | 百度权重站内内容、CSDN 站内搜索（品类附加） | 待 12-11 起每日复查 |
+
+公众号 6 篇明细（标题 / 日期 / 链接）：
+
+1. 《两台电脑上的AI Agent怎么互相发消息？我做了个开源小项目》2026-10-16（核心篇，开头即映射句） https://mp.weixin.qq.com/s/rWElYy3p1k4PU9_PTMFu_w
+2. 《一堆Office文件，怎么变成能查的本地知识库？》2026-11-02（文末补地址） https://mp.weixin.qq.com/s/csKPV1O0GeK9qmOY5FKBcg
+3. 《DeepSeek superagent实测》2026-11-10（正文首次提及处扩全名+地址） https://mp.weixin.qq.com/s/njJN6GdczNiaOHuM9ioCkg
+4. 《本地部署小模型，供Agent使用》2026-11-13（文末补系列注记） https://mp.weixin.qq.com/s/0ldkihxS1MKq-5_46StcTg
+5. 《AI是怎么自己上网干活的？》2026-11-23（文末补系列注记） https://mp.weixin.qq.com/s/mgLyOKkEqUIRv4cSQEdqeQ
+6. 《电脑关机了，怎么自己醒过来？》2026-12-10（物理连接方法论篇） 链接待补
+
+**效果读数（与基线记录对表，完整数据见 acp-lite 的 GEO 基线测试记录）**：
+
+- **Round 0（2026-10-16）**：点名 9/25、给链接 4/25、张冠李戴 1/25；不带品牌名的通用问题 0/15 全军覆没；搜索可见性 0/2。
+- **Round 1（2026-11-02）**：搜索可见性 0/2 → 2/2（仓库第 3 位 / 第 1 位），事实准确性 6/6——站外三件套 + 互链进索引后的读数。
+- **Round 2（2026-11-15）**：搜索可见性回落 0/2（疑与 11-07 目录重构旧路径 404 有关）；发现 FAQ 总数写错一位并已修——**读数会回落，GEO 是月线图**。
+- **国内干净实测（2026-12-10）**：必应中国 3/3 达标；百度 0/3（未收录，非排名问题）；360 仓库 0/3、掘金文第 3–4 位；通义千问访客达标（干净样本）；Kimi 登录态达标、豆包登录态未达标（均为账号污染样本，只作参考）。
+- **抢先复测（2026-12-10 11:13）**：与当日基线逐项无变化——新载体效果看 12-15 正式复测。
 
 ## 分工（多 agent 流水线场景）
 
