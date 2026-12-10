@@ -272,6 +272,28 @@ P1 站外三件套做完后的复测结果（方法与完整记录见 acp-lite �
 
 **验证纪律**：一律访客/隐身模式、不带自己 cookie——带登录态测等于自己查自己，数据作废。
 
+### ACP-lite 载体清单（2026-12-10，本案全部已发布载体）
+
+| 载体 | 链接 | 对应引擎 / 用途 |
+|---|---|---|
+| GitHub 仓库（本体） | https://github.com/furoute/acp-lite | 必应可直达（裸词第 1–2 位）；千问引用源主力 |
+| Gitee 镜像 | 链接待补（2026-12-10 建立） | 国内代码托管，给百度 / 360 的国内爬虫一个可达入口（品类附加） |
+| CSDN 文章 | 链接待补（2026-12-10 发布） | 百度权重站内内容 + CSDN 站内搜索（品类附加） |
+| 掘金文章 | https://juejin.cn/post/7696835478806069248 | 已被 360（第 3–4 位）、必应（第 8–9 位）收录露面 |
+| 知乎专栏 ×2 | https://zhuanlan.zhihu.com/p/2094431499420489537 ；https://zhuanlan.zhihu.com/p/2100547022524773844 | 开头映射句齐备；历次复测未在引擎首页露面，属长尾载体 |
+| dev.to（英文） | https://dev.to/fu_jun_f808a5e1cce91795ee/how-do-ai-agents-on-different-computers-talk-to-each-other-i-built-a-tiny-open-source-fix-4dk7 | 国外线；曾被豆包经 TeckDeck 转载版引用 |
+| 微信公众号 ×6 | 见下 | 微信生态内传播与搜一搜；对开放搜索引擎贡献有限（历次复测未露面） |
+| workshop 本页 | https://github.com/furoute/workshop/blob/main/skills/project-discoverability-geo/SKILL.md | 方法论沉淀，本身也是 GitHub 载体 |
+
+公众号 6 篇（前 5 篇均已带完整「全名 + 仓库地址」映射）：
+
+1. 2026-10-16 核心篇《两台电脑上的AI Agent怎么互相发消息？我做了个开源小项目》 https://mp.weixin.qq.com/s/rWElYy3p1k4PU9_PTMFu_w
+2. 2026-11-02 本地知识库篇 https://mp.weixin.qq.com/s/csKPV1O0GeK9qmOY5FKBcg
+3. 2026-11-10 DeepSeek superagent 实测篇 https://mp.weixin.qq.com/s/njJN6GdczNiaOHuM9ioCkg
+4. 2026-11-13 本地小模型篇 https://mp.weixin.qq.com/s/0ldkihxS1MKq-5_46StcTg
+5. 2026-11-23 AI 浏览器方法论篇 https://mp.weixin.qq.com/s/mgLyOKkEqUIRv4cSQEdqeQ
+6. 2026-12-10《电脑关机了，怎么自己醒过来？》 链接待补
+
 ## 分工（多 agent 流水线场景）
 
 如果环境里有多个 agent（**多个 AI 助手/编程助手**），GEO 任务天然可拆：
