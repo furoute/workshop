@@ -864,7 +864,7 @@ python scripts/verify.py --output-dir <主库输出>    # 验收校验单独跑
 
 ## 十七、番外：双路检索动画讲解
 
-[双路检索四块积木-动画讲解.html](references/双路检索四块积木-动画讲解.html) —— 把 BM25、余弦相似度、RRF 融合、切块策略谱系做成可动手玩的 H5 动画：查索引表、拖查询箭头、拖 k 值、切换切块策略。单文件，下载后双击用浏览器打开，离线可用（GitHub 网页里只显示源码）。
+[双路检索四块积木 · 动画讲解](https://furoute.github.io/workshop/skills/self-hosted-kb/references/dual-retrieval-blocks-animation.html) —— 把 BM25、余弦相似度、RRF 融合、切块策略谱系做成可动手玩的 H5 动画：查索引表、拖查询箭头、拖 k 值、切换切块策略。点开即页面；也是单文件，下载后双击打开离线可用（源文件在 references/dual-retrieval-blocks-animation.html，GitHub 仓库里点开只显示源码）。
 
 ---
 
