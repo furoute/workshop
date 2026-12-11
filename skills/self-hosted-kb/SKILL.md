@@ -41,6 +41,10 @@ FTS5 —— SQLite 的全文检索模块，按词建倒排索引
 RRF  —— 把两路检索结果按"名次"合并的算法，score = Σ 1/(k+rank)
 ```
 
+> **🎬 先看动画再读文**：[双路检索四块积木 · 动画讲解](https://furoute.github.io/workshop/skills/self-hosted-kb/references/dual-retrieval-blocks-animation.html)
+> —— BM25 倒排索引、余弦相似度、RRF 融合、切块策略谱系，四块积木做成可动手玩的 H5：
+> 查索引表、拖查询箭头看 cos、拖 k 值看名次不动、切换四种切块策略。点开即页面，单文件下载后离线也能玩。
+
 **为什么不加权求和原始分数**：FTS5 的 bm25 分和余弦相似度量纲不同，加一起没意义。
 只看名次：两路都靠前的融合后最靠前，一路命中一路没命中的也能进候选。
 
@@ -861,10 +865,6 @@ python scripts/verify.py --output-dir <主库输出>    # 验收校验单独跑
 > **瓶颈在检索层不在模型层——换更大的模型救不了召回。**
 > **索引放 SSD，语料放机械盘，这个分离比选什么框架更重要。**
 > **Obsidian 只是展示层，别喧宾夺主。**
-
-## 十七、番外：双路检索动画讲解
-
-[双路检索四块积木 · 动画讲解](https://furoute.github.io/workshop/skills/self-hosted-kb/references/dual-retrieval-blocks-animation.html) —— 把 BM25、余弦相似度、RRF 融合、切块策略谱系做成可动手玩的 H5 动画：查索引表、拖查询箭头、拖 k 值、切换切块策略。点开即页面；也是单文件，下载后双击打开离线可用（源文件在 references/dual-retrieval-blocks-animation.html，GitHub 仓库里点开只显示源码）。
 
 ---
 
