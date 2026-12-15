@@ -302,3 +302,78 @@ EPUB 里的 HTML 文件顺序 ≠ 阅读顺序，**必须按 `book.spine` 走。
 **⇒ 有 EPUB 就别下 PDF。**
 
 **⇒ 必须 PDF 时，**自己从 EPUB 转，**顺带出深色版。**
+
+---
+
+## 十一、现成 PDF 转深色版（没有 EPUB 时）
+
+> 别人的 PDF（白皮书、教材、报告）想黑底白字看，又没源文件。**改内容流，不重排、不丢文字层。**
+
+### 两条路，选后者
+
+```
+整页 rasterize + 反色    文字变图片，不能搜，体积涨 5-20 倍
+改 content stream 颜色   文字层保留，图不动，体积几乎不变   ← 用这个
+```
+
+### 三个关键动作
+
+**⇒ ① 文字层：改颜色操作符**
+
+```python
+# 每页 content stream 里替换 rg/RG：
+#   黑(0,0,0)      → 纯白 1.0
+#   白底(1,1,1)    → 0.04 深底
+# 再在每页开头注入一个背景矩形
+bg = f"q 0.04 0.04 0.04 rg 0 0 {W} {H} re f Q\n"
+d.update_stream(xref, bg.encode() + new_stream, compress=True)
+```
+
+**⇒ ② 插图：不改色，外面盖白底块**
+
+```python
+pg.delete_image(xref)          # 先删原图（否则白框盖在图上）
+sh.draw_rect(box); sh.finish(color=(1,1,1), fill=(1,1,1)); sh.commit()
+pg.insert_image(rect, stream=jpg)
+```
+
+**⇒ ③ 带 /SMask 的透明图：必须自己合成白底**
+
+```python
+m = re.search(r"/SMask\s+(\d+)\s+0\s+R", d.xref_object(xref))
+if m:
+    alpha = fitz.Pixmap(d, int(m.group(1))).samples   # 灰度当 alpha
+    rgb = rgb*alpha + 255*(1-alpha)                   # 合成到白底
+```
+
+**⇒ 不处理 SMask 的后果：**透明区变黑，**黑字黑底，整张图的文字消失**（只剩彩色格子）。
+
+### 六个坑（全踩过）
+
+| # | 坑 | 修法 |
+|---|---|---|
+| 1 | `update_stream` 改了没生效 | 必须 `compress=True`，否则保存被旧数据盖回去 |
+| 2 | 黑色像素算出来还是黑 | 色相归一化 `c/m` 对黑像素得 0；灰度分支要单独处理 |
+| 3 | 白框把图盖住了 | `shape.commit()` 追加到内容流末尾，在图上。先 delete_image 再画再插 |
+| 4 | 透明图变黑吞字 | SMask 合成到白底（见上） |
+| 5 | 白框盖住图题 | 上边只扩 2pt，左右下扩 6pt |
+| 6 | 0.96 还是嫌暗 | 文字直接给 1.0 纯白，底色 0.04 |
+
+### 脚本
+
+`acp-shared/scripts/pdf-dark/`：
+
+```
+light_step0.py   文字层改色（纯白 + 深底 + 背景矩形）
+light_v1.py      插图处理（SMask 合成 + 白底块 + JPEG 压体积）
+```
+
+### 实测
+
+```
+昇腾950NPU架构白皮书.pdf   40 页 / 26 张图 / 5.9 MB
+        ↓
+深色版                      40 页 / 26 张图 / 3.31 MB（文字层可搜）
+```
+
+**⇒ 图一律保留原样配白底，**不做深色反相**——技术框图依赖白底配色，反相会毁掉可读性。**
