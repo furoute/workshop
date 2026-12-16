@@ -285,6 +285,7 @@
       <span class="chip">RTX 4060 Laptop 8GB · <b>30 tok/s</b> · 128K 上下文</span>
       <span class="chip">DeepSeek V4.1 Flash 1214：515GB → <b>250GB</b>（1-bit，Unsloth 自报保留约 91.2% 精度）</span>
     </div>
+    <div class="boundary"><b>用了 DeepSeek 哪些开源？</b>量化算法是 Unsloth 自己的；它能压 DeepSeek 的模型，前提是 DeepSeek 把权重以 MIT 协议开源（V4.1 Flash 1214 权重约 510GB，Hugging Face 公开下载）。另外模型里 Engram 表天生可放 SSD（见第 3 节），Unsloth 顺势做了自动卸载——这是利用结构，不是借框架。</div>
     <div class="boundary"><b>一句话：</b>它不是把模型变小，而是把「变小的代价」花在最不疼的地方。体积和普通 Q4 差不多，精度损失小得多。</div>
   </section>
 
@@ -318,6 +319,7 @@
       <span class="chip">Expert Deferral：专家延迟执行、两边重叠 → 吞吐 <b>+1.45×</b>，精度损失 ≤0.5%（论文口径）</span>
       <span class="chip">llama.cpp 的 <b>--n-cpu-moe</b> 是这套思路的工程实现（我们实测用 36）</span>
     </div>
+    <div class="boundary"><b>用了 DeepSeek 哪些开源？</b>KTransformers 没拿 DeepSeek 的代码，它吃准的是两样开源红利：一是 DeepSeekMoE 结构（2024 年论文提出、V3 技术报告落地：1 个共享专家每 token 必跑 + 256 个路由专家选 8），冷热分明，切分才有干净刀口；二是 V3/R1 的 671B 权重公开，清华才能在一张 A100 + 双路至强上实测。AMX 内核、异步调度、Expert Deferral 是清华与趋境的原创。</div>
     <div class="boundary"><b>一句话：</b>不要按层拆，按角色拆。睡觉的专家不配占贵显存——但从内存调专家比显存慢得多，这是空间换时间。</div>
   </section>
 
@@ -341,7 +343,7 @@
       <span class="chip">Unsloth 版：<b>110GB 表放 SSD</b> 流式读，不占内存/显存</span>
       <span class="chip">Qwen4 的 n-gram 表同款设计，只是规模小十倍</span>
     </div>
-    <div class="boundary"><b>一句话：</b>量化是把行李压缩打包，Engram 是行李里有一大件天生可以托运。Unsloth 没借 DeepSeek 的框架，是看准了这件行李能托运，才把登机箱做到 64GB。</div>
+    <div class="boundary"><b>一句话：</b>量化是把行李压缩打包，Engram 是行李里有一大件天生可以托运。Unsloth 没借 DeepSeek 的框架，是看准了这件行李能托运，才把登机箱做小。</div>
     <h3 style="margin:18px 0 4px">三层各放什么</h3>
     <div class="demo">
       <p class="demo-title">动画 · 点每一层，看它装什么、快多快</p>
@@ -350,13 +352,13 @@
     </div>
     <div class="chips">
       <span class="chip">我们家：8GB 显存 + 32GB 内存 → <b>35B 级 MoE，30 tok/s</b>（实测）</span>
-      <span class="chip">64GB 内存+显存 → DeepSeek 1214 最小档（需 233GB SSD，Unsloth 口径）</span>
+      <span class="chip">DeepSeek 1214 最小档：Unsloth 称 64GB+ 内存可跑（配其 Desktop 自动卸载，需 233GB SSD）；第三方指南估算 llama.cpp 路线需 128–145GB——口径不一，以实测为准</span>
       <span class="chip">瓶颈不在显卡：<b>买内存和内存通道，比买第二张卡划算</b></span>
     </div>
     <div class="boundary"><b>清醒的边界：</b>专家必须常驻物理内存，靠硬盘流式读速度掉到个位数；prefill 仍然贵（43K 输入等 143 秒，实测）。化整为零换来的是「能跑」，不是「跑得和云端一样快」。</div>
   </section>
 
-  <p style="color:var(--ink-soft);font-size:14px">出处：Unsloth Dynamic 量化说明与 DeepSeek-V4.1-Flash-1214 GGUF 发布（2026-12-15，精度保留率为 Unsloth 自报）；KTransformers 论文（SOSP 2025，清华 MADSys + 趋境科技）；Engram 论文《Conditional Memory via Scalable Lookup》（DeepSeek + 北京大学，2026-01，代码 github.com/deepseek-ai/Engram）；本机实测数据出自同目录 Qwen4-35B-A3B 本地部署报告（2026-12-12）。动画中的条形与点亮为帮助理解的示意，不代表实测分数。</p>
+  <p style="color:var(--ink-soft);font-size:14px">出处与口径：Unsloth Dynamic 量化说明及其 DeepSeek-V4.1-Flash-1214-GGUF 仓库（Hugging Face，2026-12-15；91.2% 精度保留、64GB+ 内存均为 Unsloth 自报，未经第三方复现，第三方指南对内存需求的估算更高，见正文）；DeepSeekMoE 结构出自 DeepSeekMoE 论文（2024）与 DeepSeek-V3 技术报告（arXiv:2412.19437）；KTransformers 论文（SOSP 2025，清华 MADSys + 趋境科技，+1.45× 为论文实验口径）；Engram 论文《Conditional Memory via Scalable Lookup》（DeepSeek + 北京大学，2026-01，代码 github.com/deepseek-ai/Engram，Apache 2.0）；V4.1 Flash 权重 MIT 开源；本机实测数据出自同目录 Qwen4-35B-A3B 本地部署报告（2026-12-12）。动画中的条形与点亮为帮助理解的示意，不代表实测分数。</p>
 </div>
 <script>
 (function(){
