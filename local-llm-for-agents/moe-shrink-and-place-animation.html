@@ -253,7 +253,7 @@
       <div class="dl-note">存成一个 HTML，离线打开照样能玩</div>
     </div>
   </div>
-  <p class="one-liner">大模型像一屋子行李，小显卡像个登机箱。塞进去靠两招：<b>一招把行李压小</b>（Unsloth Dynamic 逐层量化），<b>一招决定什么随身带、什么托运</b>（KTransformers 按角色切分）。不用懂代码，看完能给别人讲圆这个故事。</p>
+  <p class="one-liner">先讲一个刚发生的事：DeepSeek V4.1 Flash 1214 版 12 月 14 日刚更新，第二天网上就能下载到 Unsloth 的 Dynamic 版——<b>510 多 GB 的权重压到 200 多 GB</b>，Unsloth 还称 64GB 统一内存就能跑（<b>自报口径，未经第三方验证</b>，见正文）。为什么这么快、怎么做到的？大模型像一屋子行李，小显卡像个登机箱，塞进去靠两招：<b>一招把行李压小</b>，<b>一招决定什么随身带、什么托运</b>。不用懂代码，看完能给别人讲圆这个故事。</p>
 
   <nav class="overview">
     <a class="o1" href="#s1">① 逐层量化<small>能多小</small></a>
@@ -285,7 +285,7 @@
       <span class="chip">RTX 4060 Laptop 8GB · <b>30 tok/s</b> · 128K 上下文</span>
       <span class="chip">DeepSeek V4.1 Flash 1214：515GB → <b>250GB</b>（1-bit，Unsloth 自报保留约 91.2% 精度）</span>
     </div>
-    <div class="boundary"><b>和 DeepSeek 开源什么关系？</b>压缩手艺是 Unsloth 自己的；但行李本身是 DeepSeek 公开给所有人的——权重以 MIT 协议开源（V4.1 Flash 1214 约 510GB，谁都能下载）。词典那部分天生能放仓库，Unsloth 顺势做了自动托运。这是利用结构，不是借框架。</div>
+    <div class="boundary"><b>和 DeepSeek 开源什么关系？</b>压缩手艺是 Unsloth 自己的；但行李本身是 DeepSeek 公开给所有人的——权重以 MIT 协议开源（V4.1 Flash 1214 约 510GB，谁都能下载）。词典那部分天生能放仓库，Unsloth 顺势做了自动托运——所以更新第二天就有现成版本可下。这是利用结构，不是借框架。</div>
     <div class="boundary"><b>一句话：</b>它不是把模型变小，而是把「变小的代价」花在最不疼的地方。体积和普通 Q4 差不多，精度损失小得多。</div>
   </section>
 
@@ -358,7 +358,7 @@
     <div class="boundary"><b>清醒的边界：</b>专家必须常驻物理内存，靠硬盘流式读速度掉到个位数；prefill 仍然贵（43K 输入等 143 秒，实测）。化整为零换来的是「能跑」，不是「跑得和云端一样快」。</div>
   </section>
 
-  <p style="color:var(--ink-soft);font-size:14px">出处与口径：Unsloth Dynamic 量化说明及其 DeepSeek-V4.1-Flash-1214-GGUF 仓库（Hugging Face，2026-12-15；91.2% 精度保留、64GB+ 内存均为 Unsloth 自报，未经第三方复现，第三方指南对内存需求的估算更高，见正文）；DeepSeekMoE 结构出自 DeepSeekMoE 论文（2024）与 DeepSeek-V3 技术报告（arXiv:2412.19437）；KTransformers 论文（SOSP 2025，清华 MADSys + 趋境科技，+1.45× 为论文实验口径）；Engram 论文《Conditional Memory via Scalable Lookup》（DeepSeek + 北京大学，2026-01，代码 github.com/deepseek-ai/Engram，Apache 2.0）；V4.1 Flash 权重 MIT 开源；本机实测数据出自同目录 Qwen4-35B-A3B 本地部署报告（2026-12-12）。动画中的条形与点亮为帮助理解的示意，不代表实测分数。</p>
+  <p style="color:var(--ink-soft);font-size:14px">出处与口径：Unsloth Dynamic 量化说明及其 DeepSeek-V4.1-Flash-1214-GGUF 仓库（Hugging Face，2026-12-15；91.2% 精度保留、64GB+ 内存均为 Unsloth 自报，未经第三方复现，第三方指南对内存需求的估算更高，见正文）；DeepSeekMoE 结构出自 DeepSeekMoE 论文（2024）与 DeepSeek-V3 技术报告（arXiv:2412.19437）；KTransformers 论文（SOSP 2025，清华 MADSys + 趋境科技，+1.45× 为论文实验口径）；Engram 只大概讲了原理，想深挖看原论文《Conditional Memory via Scalable Lookup》（DeepSeek + 北京大学，2026-01）：<a href="https://arxiv.org/abs/2601.07372">arxiv.org/abs/2601.07372</a>，代码 <a href="https://github.com/deepseek-ai/Engram">github.com/deepseek-ai/Engram</a>（Apache 2.0）；V4.1 Flash 权重 MIT 开源；本机实测数据出自同目录 Qwen4-35B-A3B 本地部署报告（2026-12-12）。动画中的条形与点亮为帮助理解的示意，不代表实测分数。</p>
 </div>
 <script>
 (function(){
