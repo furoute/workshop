@@ -15,6 +15,8 @@
 
 **广义上说，两条「化整为零」的思路和成果我们都用上了**：一条负责「放哪」，一条负责「多小」。
 
+> 🎬 **原理篇动画**：[本地跑大模型：两条「化整为零」路线](https://furoute.github.io/workshop/local-llm-for-agents/moe-shrink-and-place-animation.html) —— Unsloth Dynamic 逐层量化与 KTransformers 按角色切分，动画拆开讲（2026-12-16）。
+
 ---
 
 ## 一、模型与量化选择

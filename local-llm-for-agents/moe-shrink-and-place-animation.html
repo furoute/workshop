@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>本地跑大模型：两条「化整为零」路线（原理篇动画）</title>
+    <style>
+      button, [role="button"], select, summary { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    
+
+      :root {
+        --paper: #ffffff;
+        --panel: #f4f6f8;
+        --panel2: #eceff2;
+        --ink: #1d2733;
+        --ink-soft: #4a5866;
+        --line: #c9d2da;
+        --red: #d43a2f;
+        --blue: #2f6db3;
+        --teal: #0e7a6d;
+        --orange: #cf6214;
+        --purple: #7a4fa3;
+        --good: #0e7a6d;
+        --shadow: 0 2px 10px rgba(29,39,51,.08);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #131a21;
+          --panel: #1c262f;
+          --panel2: #242f3a;
+          --ink: #e9eef3;
+          --ink-soft: #a7b4c0;
+          --line: #3a4753;
+          --red: #f0685c;
+          --blue: #6fa8dc;
+          --teal: #3ec2ae;
+          --orange: #f0954a;
+          --purple: #bb93e0;
+          --good: #3ec2ae;
+          --shadow: 0 2px 10px rgba(0,0,0,.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+        font-size: 17px;
+        line-height: 1.65;
+      }
+      .wrap { max-width: 920px; margin: 0 auto; padding: 20px 16px 48px; }
+      h1, h2, .serif { font-family: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif; }
+      h1 { font-size: 30px; line-height: 1.3; margin: 6px 0 8px; }
+      .lede { color: var(--ink-soft); font-size: 16px; margin: 0 0 6px; }
+      .topbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+      .dl-btn {
+        appearance: none; border: 2px solid var(--ink); background: var(--ink); color: var(--paper);
+        font-size: 15px; font-weight: 700; border-radius: 10px; padding: 8px 16px; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+      }
+      .dl-btn:active { transform: translateY(1px); }
+      .dl-note { font-size: 13px; color: var(--ink-soft); }
+      .overview {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 26px;
+      }
+      .overview a {
+        text-decoration: none; color: var(--ink); background: var(--panel); border: 1.5px solid var(--line);
+        border-radius: 10px; padding: 10px 8px; text-align: center; font-size: 14px; font-weight: 700;
+        display: flex; flex-direction: column; gap: 2px; justify-content: center; min-height: 64px;
+      }
+      .overview a small { font-weight: 400; color: var(--ink-soft); font-size: 12px; }
+      .overview a.o1 { border-top: 5px solid var(--blue); }
+      .overview a.o2 { border-top: 5px solid var(--teal); }
+      .overview a.o3 { border-top: 5px solid var(--orange); }
+      .overview a.o4 { border-top: 5px solid var(--purple); }
+
+      section.card {
+        border: 2px solid var(--line); border-radius: 16px; padding: 20px 18px 22px;
+        margin: 0 0 26px; box-shadow: var(--shadow); background: var(--paper);
+      }
+      section.card.s1 { border-top: 8px solid var(--blue); }
+      section.card.s2 { border-top: 8px solid var(--teal); }
+      section.card.s3 { border-top: 8px solid var(--orange); }
+      section.card.s4 { border-top: 8px solid var(--purple); }
+      .sec-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 6px; }
+      .sec-num {
+        font-family: "Songti SC", "STSong", serif; font-size: 34px; font-weight: 900; line-height: 1;
+        color: var(--paper); border-radius: 10px; padding: 8px 10px; flex: 0 0 auto;
+      }
+      .s1 .sec-num { background: var(--blue); } .s2 .sec-num { background: var(--teal); }
+      .s3 .sec-num { background: var(--orange); } .s4 .sec-num { background: var(--purple); }
+      h2 { font-size: 23px; margin: 2px 0 2px; line-height: 1.35; }
+      .sec-sub { color: var(--ink-soft); font-size: 14px; margin: 0; }
+      .one-liner { font-size: 17.5px; margin: 12px 0 14px; }
+      .one-liner b { color: inherit; }
+      .demo {
+        background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 14px; margin: 12px 0;
+      }
+      .demo-title { font-size: 13px; font-weight: 700; color: var(--ink-soft); letter-spacing: .04em; margin: 0 0 10px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+      .chip {
+        background: var(--panel2); border: 1.5px solid var(--line); border-radius: 999px;
+        font-size: 13.5px; padding: 5px 12px; line-height: 1.4;
+      }
+      .chip b { font-variant-numeric: tabular-nums; }
+      .boundary {
+        border: 1.5px dashed var(--line); border-radius: 10px; padding: 10px 14px; margin-top: 14px;
+        font-size: 15px; color: var(--ink-soft);
+      }
+      .boundary b { color: var(--ink); }
+      .btn {
+        appearance: none; border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+        border-radius: 10px; font-size: 15px; font-weight: 700; padding: 8px 18px; cursor: pointer; min-height: 44px;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn.primary { background: var(--ink); color: var(--paper); }
+      input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--red); cursor: pointer; }
+      .slider-row { display: flex; align-items: center; gap: 12px; }
+      .slider-row output { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 74px; text-align: right; font-size: 16px; }
+      .bar-row { display: grid; grid-template-columns: 118px 1fr 64px; gap: 10px; align-items: center; margin: 7px 0; font-size: 14.5px; }
+      .bar-row .nm { font-weight: 600; }
+      .bar-track { background: var(--panel2); border-radius: 6px; height: 18px; overflow: hidden; }
+      .bar-fill { height: 100%; border-radius: 6px; width: 0; transition: width .5s ease; }
+      .bar-row .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+      .foot { color: var(--ink-soft); font-size: 13.5px; line-height: 1.7; border-top: 1.5px solid var(--line); padding-top: 14px; margin-top: 6px; }
+      .foot a { color: var(--blue); }
+
+      /* ---- 1.1 倒排索引 ---- */
+      .query-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 16px; }
+      .q-term {
+        background: var(--paper); border: 2px solid var(--blue); color: var(--blue); font-weight: 800;
+        border-radius: 8px; padding: 3px 12px; font-size: 16px;
+      }
+      .inv-table { display: grid; gap: 6px; margin-bottom: 14px; }
+      .inv-row {
+        display: grid; grid-template-columns: 86px 1fr; gap: 10px; align-items: center;
+        background: var(--paper); border: 1.5px solid var(--line); border-radius: 9px; padding: 7px 10px;
+        transition: border-color .3s, background .3s, opacity .3s; font-size: 14.5px;
+      }
+      .inv-row .term { font-weight: 800; font-size: 16px; }
+      .inv-row.lit { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 10%, var(--paper)); }
+      .inv-row.dim { opacity: .45; }
+      .doc-list { display: grid; gap: 6px; }
+      .doc-row {
+        display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center;
+        background: var(--paper); border: 1.5px solid var(--line); border-radius: 9px; padding: 8px 12px;
+        transition: border-color .3s, background .3s, opacity .3s; font-size: 15px;
+      }
+      .doc-row .doc-nm { font-weight: 700; }
+      .doc-row .doc-tag { font-size: 12.5px; color: var(--ink-soft); }
+      .doc-row .doc-bar { grid-column: 1 / -1; }
+      .doc-row.hit { border-color: var(--blue); }
+      .doc-row.miss { opacity: .45; }
+      .doc-row .rank-badge { font-weight: 800; color: var(--blue); font-variant-numeric: tabular-nums; }
+      .accounts { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+      @media (min-width: 720px) { .accounts { grid-template-columns: 1fr 1fr 1fr; } }
+      .account { background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px; }
+      .account h3 { margin: 0 0 4px; font-size: 16px; }
+      .account p { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-soft); }
+      .tf-read { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14.5px; min-height: 24px; }
+      #tfSvg { width: 100%; height: auto; display: block; }
+      .mini-bar-row { display: grid; grid-template-columns: 44px 1fr 40px; gap: 8px; align-items: center; margin: 6px 0; font-size: 13.5px; }
+      .mini-track { background: var(--panel2); border-radius: 5px; height: 14px; overflow: hidden; }
+      .mini-fill { height: 100%; background: var(--blue); border-radius: 5px; }
+
+      /* ---- 1.2 余弦 ---- */
+      .cos-layout { display: grid; grid-template-columns: 1fr; gap: 12px; }
+      @media (min-width: 720px) { .cos-layout { grid-template-columns: 340px 1fr; align-items: start; } }
+      .cos-svg { width: 100%; height: auto; background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px; }
+      .cos-list .bar-fill { background: var(--teal); }
+
+      /* ---- 1.3 RRF ---- */
+      .rrf-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 560px) { .rrf-cols { grid-template-columns: 1fr; } }
+      .rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+      .rank-list li {
+        display: flex; align-items: center; gap: 9px; background: var(--paper);
+        border: 1.5px solid var(--line); border-radius: 9px; padding: 7px 10px; font-size: 14.5px;
+      }
+      .rank-no {
+        flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+        font-weight: 800; font-size: 14px; color: var(--paper); background: var(--ink-soft);
+      }
+      .rank-list li.top .rank-no { background: var(--orange); }
+      .rank-list h4 { margin: 0 0 6px; font-size: 15px; }
+      .formula {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 15px;
+        background: var(--paper); border: 1.5px solid var(--line); border-radius: 9px;
+        padding: 10px 14px; margin: 12px 0; white-space: normal; overflow-wrap: break-word; line-height: 1.6;
+      }
+      .rrf-result .bar-fill { background: var(--orange); }
+      .rrf-row { transition: background .3s; border-radius: 8px; padding: 2px 6px; margin-left: -6px; margin-right: -6px; }
+      .rrf-row.winner { background: color-mix(in srgb, var(--orange) 13%, transparent); }
+      .rrf-detail { font-size: 12.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+      /* ---- 1.4 切块 ---- */
+      .strat-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+      @media (min-width: 720px) { .strat-btns { grid-template-columns: repeat(4, 1fr); } }
+      .strat-btn {
+        appearance: none; border: 2px solid var(--line); background: var(--paper); color: var(--ink);
+        border-radius: 10px; font-size: 15px; font-weight: 700; padding: 10px 6px; cursor: pointer; min-height: 48px;
+      }
+      .strat-btn small { display: block; font-weight: 400; font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+      .strat-btn.on { border-color: var(--purple); background: color-mix(in srgb, var(--purple) 10%, var(--paper)); }
+      .src-doc {
+        background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px;
+        font-size: 15px; line-height: 1.8; margin-bottom: 12px;
+      }
+      .src-doc .src-h { font-weight: 800; }
+      .chunk-list { display: grid; gap: 0; }
+      .chunk {
+        position: relative; background: var(--paper); border: 1.5px solid var(--line); border-radius: 9px;
+        padding: 9px 12px 9px 14px; font-size: 14.5px; line-height: 1.7; margin-top: 14px;
+        animation: chunkIn .45s ease both;
+      }
+      .chunk::before {
+        content: "✂ 刀口"; position: absolute; top: -11px; left: 10px; font-size: 11.5px; font-weight: 700;
+        color: var(--red); background: var(--panel); padding: 0 6px;
+      }
+      .chunk:first-child { margin-top: 6px; }
+      .chunk:first-child::before { content: "第 1 块"; color: var(--ink-soft); }
+      .chunk .cut-bad { color: var(--red); font-weight: 800; }
+      @keyframes chunkIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      .cb-row { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; margin: 7px 0; font-size: 14.5px; }
+      .cb-track { display: flex; gap: 3px; }
+      .cb-seg { height: 16px; flex: 1; border-radius: 4px; background: var(--panel2); }
+      .cb-seg.f-cost { background: var(--red); }
+      .cb-seg.f-gain { background: var(--purple); }
+      .strat-note { font-size: 14.5px; margin: 10px 0 2px; min-height: 44px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; transition: none !important; }
+      }
+    
+      .overview { grid-template-columns: repeat(3, 1fr); }
+    </style>
+  </head>
+  <body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>本地跑大模型：两条「化整为零」路线</h1>
+      <p class="lede">原理篇动画讲解 · 2026-12-16</p>
+    </div>
+    <div>
+      <button class="dl-btn" id="dlBtn" type="button">⬇ 下载本页</button>
+      <div class="dl-note">存成一个 HTML，离线打开照样能玩</div>
+    </div>
+  </div>
+  <p class="one-liner">大模型塞不进小显卡，靠两招：<b>一招管权重能多小</b>（Unsloth Dynamic 逐层量化），<b>一招管专家放哪里</b>（KTransformers 按角色切分）。三节动画，拆开看。</p>
+
+  <nav class="overview">
+    <a class="o1" href="#s1">① 逐层量化<small>能多小</small></a>
+    <a class="o2" href="#s2">② 按角色切分<small>放哪里</small></a>
+    <a class="o3" href="#s3">③ 合流与代价<small>三层存储</small></a>
+  </nav>
+
+  <section class="card s1" id="s1">
+    <div class="sec-head"><div class="sec-num">1</div><div>
+      <h2>Unsloth Dynamic：逐层掂量，该保保、该压压</h2>
+      <p class="sec-sub">管「能多小」· 读作「安-斯洛思」</p>
+    </div></div>
+    <p class="one-liner">普通量化像搬家时所有箱子统一压扁，瓷器和衣服一个待遇。Dynamic 先拿几百万 token 校准数据<b>逐层测敏感度</b>（KL 散度）：敏感层保留高精度，不敏感层狠狠压。</p>
+    <div class="demo">
+      <p class="demo-title">动画 · 点按钮，看两种压法差在哪</p>
+      <div id="layers"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" id="btnUniform" type="button">一刀切 Q4</button>
+        <button class="btn primary" id="btnDynamic" type="button">Dynamic 逐层压</button>
+      </div>
+      <p id="quantVerdict" style="margin:12px 0 0;font-weight:700"></p>
+    </div>
+    <div class="chips">
+      <span class="chip">敏感层：Embedding / LM Head / 路由器 / 部分 Attention → <b>Q8_0 甚至 BF16</b></span>
+      <span class="chip">不敏感层 → <b>4-bit 或更低</b></span>
+    </div>
+    <div class="chips">
+      <span class="chip">实测：Qwen4-35B-A3B <b>UD-Q4_K_M 32.7GB</b></span>
+      <span class="chip">RTX 4060 Laptop 8GB · <b>30 tok/s</b> · 128K 上下文</span>
+      <span class="chip">DeepSeek V4.1 Flash 1214：515GB → <b>250GB</b>（1-bit，Unsloth 自报保留约 91.2% 精度）</span>
+    </div>
+    <div class="boundary"><b>一句话：</b>它不是把模型变小，而是把「变小的代价」花在最不疼的地方。体积和普通 Q4 差不多，精度损失小得多。</div>
+  </section>
+
+  <section class="card s2" id="s2">
+    <div class="sec-head"><div class="sec-num">2</div><div>
+      <h2>KTransformers：按角色切分，不按层切</h2>
+      <p class="sec-sub">管「放哪里」· 清华 MADSys + 趋境科技，SOSP 2025</p>
+    </div></div>
+    <p class="one-liner">MoE 每生成一个 token 只激活少数专家。切法就一句话：<b>每 token 都用的放显存，偶尔才用的放内存</b>——注意力 + 共享专家进 GPU，路由专家整池进 CPU 内存。</p>
+    <div class="demo">
+      <p class="demo-title">动画 · 点「生成一个 token」，看谁被点亮</p>
+      <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:12px">
+        <div style="border:2px solid var(--teal);border-radius:12px;padding:12px">
+          <b style="color:var(--teal)">显存 VRAM（快而贵）</b>
+          <div class="chips"><span class="chip" id="attnChip">注意力 + KV cache</span><span class="chip" id="sharedChip">共享专家</span></div>
+          <small>每 token 都用 · 计算密集 · 体积小</small>
+        </div>
+        <div style="border:2px solid var(--orange);border-radius:12px;padding:12px">
+          <b style="color:var(--orange)">内存 RAM（大而便宜）</b>
+          <div class="chips" id="expertPool"></div>
+          <small>路由专家整池 · 每 token 只点亮少数几个</small>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+        <button class="btn primary" id="btnToken" type="button">生成一个 token</button>
+        <span id="tokenInfo" style="font-weight:700"></span>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip">AMX CPU 内核 + 异步 CPU-GPU 调度</span>
+      <span class="chip">Expert Deferral：专家延迟执行、两边重叠 → 吞吐 <b>+1.45×</b>，精度损失 ≤0.5%（论文口径）</span>
+      <span class="chip">llama.cpp 的 <b>--n-cpu-moe</b> 是这套思路的工程实现（我们实测用 36）</span>
+    </div>
+    <div class="boundary"><b>一句话：</b>不要按层拆，按角色拆。睡觉的专家不配占贵显存——但从内存调专家比显存慢得多，这是空间换时间。</div>
+  </section>
+
+  <section class="card s3" id="s3">
+    <div class="sec-head"><div class="sec-num">3</div><div>
+      <h2>合流：三层存储各放什么，代价在哪</h2>
+      <p class="sec-sub">显存 / 内存 / SSD —— 越往下越大、越便宜、越慢</p>
+    </div></div>
+    <p class="one-liner">两招叠加，再加一块辅助：DeepSeek 开源的 <b>Engram 条件记忆表</b>（n-gram 查表、不做矩阵乘法），天生能整表躺在 SSD 上按需读。三层就各就各位了。</p>
+    <div class="demo">
+      <p class="demo-title">动画 · 点「查一次表」，看硬盘里哪几行被读出来</p>
+      <div class="chips" id="engramCtx"></div>
+      <div id="engramTable" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:10px"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+        <button class="btn primary" id="btnLookup" type="button">查一次表</button>
+        <span id="lookupInfo" style="font-weight:700"></span>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip">V4.1 Flash：<b>196B 参数</b>是 Engram 表（主干 MoE 552B）</span>
+      <span class="chip">Unsloth 版：<b>110GB 表放 SSD</b> 流式读，不占内存/显存</span>
+      <span class="chip">Qwen4 的 n-gram 表同款设计，只是规模小十倍</span>
+    </div>
+    <div class="boundary"><b>一句话：</b>量化是把行李压缩打包，Engram 是行李里有一大件天生可以托运。Unsloth 没借 DeepSeek 的框架，是看准了这件行李能托运，才把登机箱做到 64GB。</div>
+    <h3 style="margin:18px 0 4px">三层各放什么</h3>
+    <div class="demo">
+      <p class="demo-title">动画 · 点每一层，看它装什么、快多快</p>
+      <div id="tiers"></div>
+      <p id="tierInfo" style="margin:12px 0 0;font-weight:700">点一层试试。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">我们家：8GB 显存 + 32GB 内存 → <b>35B 级 MoE，30 tok/s</b>（实测）</span>
+      <span class="chip">64GB 内存+显存 → DeepSeek 1214 最小档（需 233GB SSD，Unsloth 口径）</span>
+      <span class="chip">瓶颈不在显卡：<b>买内存和内存通道，比买第二张卡划算</b></span>
+    </div>
+    <div class="boundary"><b>清醒的边界：</b>专家必须常驻物理内存，靠硬盘流式读速度掉到个位数；prefill 仍然贵（43K 输入等 143 秒，实测）。化整为零换来的是「能跑」，不是「跑得和云端一样快」。</div>
+  </section>
+
+  <p style="color:var(--ink-soft);font-size:14px">出处：Unsloth Dynamic 量化说明与 DeepSeek-V4.1-Flash-1214 GGUF 发布（2026-12-15，精度保留率为 Unsloth 自报）；KTransformers 论文（SOSP 2025，清华 MADSys + 趋境科技）；Engram 论文《Conditional Memory via Scalable Lookup》（DeepSeek + 北京大学，2026-01，代码 github.com/deepseek-ai/Engram）；本机实测数据出自同目录 Qwen4-35B-A3B 本地部署报告（2026-12-12）。动画中的条形与点亮为帮助理解的示意，不代表实测分数。</p>
+</div>
+<script>
+(function(){
+  // ---- 1. 量化 ----
+  var layerDefs=[
+    {n:'Embedding',sens:true},{n:'Attention 投影',sens:true},{n:'路由器 Router',sens:true},
+    {n:'专家 FFN ×N',sens:false},{n:'专家 FFN ×N',sens:false},{n:'专家 FFN ×N',sens:false},
+    {n:'LM Head',sens:true}
+  ];
+  var layersEl=document.getElementById('layers');
+  layerDefs.forEach(function(L){
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:10px;margin:6px 0';
+    row.innerHTML='<span style="min-width:118px;font-size:14px;font-weight:700">'+L.n+'</span>'+
+      '<span style="font-size:12px;color:var(--ink-soft);min-width:52px">'+(L.sens?'敏感':'不敏感')+'</span>'+
+      '<div style="flex:1;background:var(--panel2);border-radius:8px;height:22px;overflow:hidden">'+
+      '<div class="lbar" style="height:100%;width:100%;border-radius:8px;background:'+(L.sens?'var(--red)':'var(--blue)')+';transition:width .9s ease"></div></div>'+
+      '<span class="lbits" style="min-width:64px;font-size:13px;font-weight:800">BF16</span>';
+    layersEl.appendChild(row);
+  });
+  var verdict=document.getElementById('quantVerdict');
+  function quant(mode){
+    var rows=layersEl.children;
+    for(var i=0;i<rows.length;i++){
+      var bar=rows[i].querySelector('.lbar'), bits=rows[i].querySelector('.lbits'), sens=layerDefs[i].sens;
+      if(mode==='uniform'){ bar.style.width='25%'; bits.textContent='Q4'; }
+      else if(sens){ bar.style.width='50%'; bits.textContent='Q8_0'; }
+      else { bar.style.width='16%'; bits.textContent='≤4-bit'; }
+    }
+    verdict.textContent = mode==='uniform'
+      ? '一刀切：体积小了，但红色敏感层被压坏——模型变笨。'
+      : 'Dynamic：总体积差不多，敏感层保住、不敏感层压更狠——精度损失小得多。';
+  }
+  document.getElementById('btnUniform').onclick=function(){quant('uniform')};
+  document.getElementById('btnDynamic').onclick=function(){quant('dynamic')};
+  quant('dynamic');
+
+  // ---- 2. 按角色切分 ----
+  var pool=document.getElementById('expertPool'), experts=[];
+  for(var i=0;i<24;i++){
+    var c=document.createElement('span'); c.className='chip'; c.textContent='专家'+(i+1);
+    c.style.transition='all .35s'; pool.appendChild(c); experts.push(c);
+  }
+  var tokN=0;
+  document.getElementById('btnToken').onclick=function(){
+    tokN++;
+    experts.forEach(function(c){c.style.background='';c.style.color='';c.style.borderColor='';});
+    var picked={};
+    while(Object.keys(picked).length<3){ picked[Math.floor(Math.random()*24)]=1; }
+    Object.keys(picked).forEach(function(k){
+      var c=experts[k]; c.style.background='var(--orange)'; c.style.color='#fff'; c.style.borderColor='var(--orange)';
+    });
+    ['attnChip','sharedChip'].forEach(function(id){
+      var el=document.getElementById(id);
+      el.style.background='var(--teal)'; el.style.color='#fff'; el.style.borderColor='var(--teal)';
+      setTimeout(function(){el.style.background='';el.style.color='';el.style.borderColor='';},650);
+    });
+    document.getElementById('tokenInfo').textContent='第 '+tokN+' 个 token：显存里的全勤，内存里 24 个专家只点亮 3 个（示意；真实 256 选 8）。';
+  };
+
+  // ---- 3. Engram ----
+  var ctxWords=['本地','部署','大模型','化整','为零','显存','内存','硬盘'];
+  var ctxEl=document.getElementById('engramCtx');
+  var table=document.getElementById('engramTable'), cells=[];
+  for(var j=0;j<40;j++){
+    var d=document.createElement('div');
+    d.style.cssText='height:26px;border-radius:6px;background:var(--panel2);border:1.5px solid var(--line);transition:all .3s';
+    table.appendChild(d); cells.push(d);
+  }
+  var lookN=0;
+  document.getElementById('btnLookup').onclick=function(){
+    lookN++;
+    var start=Math.floor(Math.random()*(ctxWords.length-2));
+    ctxEl.innerHTML='<span style="font-size:14px;font-weight:700">最近的 token：</span>'+ctxWords.slice(start,start+3).map(function(w){return '<span class="chip" style="background:var(--purple);color:#fff;border-color:var(--purple)">'+w+'</span>'}).join('');
+    cells.forEach(function(c){c.style.background='var(--panel2)';c.style.borderColor='var(--line)';});
+    var rows={};
+    while(Object.keys(rows).length<4){ rows[Math.floor(Math.random()*40)]=1; }
+    Object.keys(rows).forEach(function(k){ cells[k].style.background='var(--purple)'; cells[k].style.borderColor='var(--purple)'; });
+    document.getElementById('lookupInfo').textContent='第 '+lookN+' 次查表：哈希定位，只读紫色那几行——整张 110GB 表不用进内存。';
+  };
+
+  // ---- 4. 三层 ----
+  var tierDefs=[
+    {n:'显存 VRAM',w:'18%',c:'var(--teal)',what:'注意力 + KV cache + 共享专家',spd:'最快（TB/s 级带宽）· 最贵 · 容量最小'},
+    {n:'内存 RAM',w:'48%',c:'var(--orange)',what:'路由专家整池',spd:'慢一个量级 · 便宜 · 容量大'},
+    {n:'SSD 硬盘',w:'100%',c:'var(--purple)',what:'Engram 记忆表（按需查行）',spd:'最慢 · 最便宜 · 容量最大——只放查表型数据'}
+  ];
+  var tiersEl=document.getElementById('tiers');
+  tierDefs.forEach(function(T){
+    var row=document.createElement('button');
+    row.type='button';
+    row.style.cssText='display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:6px 0;color:var(--ink);font:inherit';
+    row.innerHTML='<span style="min-width:96px;font-weight:800">'+T.n+'</span>'+
+      '<span style="flex:1;background:var(--panel2);border-radius:8px;height:30px;overflow:hidden;display:block">'+
+      '<span style="display:block;height:100%;width:'+T.w+';background:'+T.c+';border-radius:8px"></span></span>'+
+      '<span style="min-width:180px;font-size:14px">'+T.what+'</span>';
+    row.onclick=function(){ document.getElementById('tierInfo').textContent=T.n+'：'+T.what+'。'+T.spd+'。'; };
+    tiersEl.appendChild(row);
+  });
+
+  // ---- 下载本页 ----
+  document.getElementById('dlBtn').onclick=function(){
+    var blob=new Blob(['<!doctype html>\n'+document.documentElement.outerHTML],{type:'text/html;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='本地跑大模型-化整为零原理篇动画.html';
+    a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  };
+})();
+</script>
+
+  </body>
+</html>
