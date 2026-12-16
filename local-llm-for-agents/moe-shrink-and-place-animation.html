@@ -253,7 +253,7 @@
       <div class="dl-note">存成一个 HTML，离线打开照样能玩</div>
     </div>
   </div>
-  <p class="one-liner">大模型塞不进小显卡，靠两招：<b>一招管权重能多小</b>（Unsloth Dynamic 逐层量化），<b>一招管专家放哪里</b>（KTransformers 按角色切分）。三节动画，拆开看。</p>
+  <p class="one-liner">大模型像一屋子行李，小显卡像个登机箱。塞进去靠两招：<b>一招把行李压小</b>（Unsloth Dynamic 逐层量化），<b>一招决定什么随身带、什么托运</b>（KTransformers 按角色切分）。不用懂代码，看完能给别人讲圆这个故事。</p>
 
   <nav class="overview">
     <a class="o1" href="#s1">① 逐层量化<small>能多小</small></a>
@@ -266,7 +266,7 @@
       <h2>Unsloth Dynamic：逐层掂量，该保保、该压压</h2>
       <p class="sec-sub">管「能多小」· 读作「安-斯洛思」</p>
     </div></div>
-    <p class="one-liner">普通量化像搬家时所有箱子统一压扁，瓷器和衣服一个待遇。Dynamic 先拿几百万 token 校准数据<b>逐层测敏感度</b>（KL 散度）：敏感层保留高精度，不敏感层狠狠压。</p>
+    <p class="one-liner">压缩行李有个讲究：衣服可以使劲压，瓷器压坏了就完了。普通量化不管三七二十一全压扁；Dynamic 先<b>逐件掂量哪件怕压</b>：怕压的（敏感层）轻轻放，不怕压的狠狠压。</p>
     <div class="demo">
       <p class="demo-title">动画 · 点按钮，看两种压法差在哪</p>
       <div id="layers"></div>
@@ -285,7 +285,7 @@
       <span class="chip">RTX 4060 Laptop 8GB · <b>30 tok/s</b> · 128K 上下文</span>
       <span class="chip">DeepSeek V4.1 Flash 1214：515GB → <b>250GB</b>（1-bit，Unsloth 自报保留约 91.2% 精度）</span>
     </div>
-    <div class="boundary"><b>用了 DeepSeek 哪些开源？</b>量化算法是 Unsloth 自己的；它能压 DeepSeek 的模型，前提是 DeepSeek 把权重以 MIT 协议开源（V4.1 Flash 1214 权重约 510GB，Hugging Face 公开下载）。另外模型里 Engram 表天生可放 SSD（见第 3 节），Unsloth 顺势做了自动卸载——这是利用结构，不是借框架。</div>
+    <div class="boundary"><b>和 DeepSeek 开源什么关系？</b>压缩手艺是 Unsloth 自己的；但行李本身是 DeepSeek 公开给所有人的——权重以 MIT 协议开源（V4.1 Flash 1214 约 510GB，谁都能下载）。词典那部分天生能放仓库，Unsloth 顺势做了自动托运。这是利用结构，不是借框架。</div>
     <div class="boundary"><b>一句话：</b>它不是把模型变小，而是把「变小的代价」花在最不疼的地方。体积和普通 Q4 差不多，精度损失小得多。</div>
   </section>
 
@@ -294,7 +294,7 @@
       <h2>KTransformers：按角色切分，不按层切</h2>
       <p class="sec-sub">管「放哪里」· 清华 MADSys + 趋境科技，SOSP 2025</p>
     </div></div>
-    <p class="one-liner">MoE 每生成一个 token 只激活少数专家。切法就一句话：<b>每 token 都用的放显存，偶尔才用的放内存</b>——注意力 + 共享专家进 GPU，路由专家整池进 CPU 内存。</p>
+    <p class="one-liner">MoE 模型像一家医院：有一批<b>全科医生</b>（共享专家）每个病人都要过，还有一大池<b>专科医生</b>（路由专家），每个病人只叫其中几位。切法就一句话：全科医生和导诊台常驻诊室（显存），专科医生在候诊区待命（内存），叫到谁谁进来。</p>
     <div class="demo">
       <p class="demo-title">动画 · 点「生成一个 token」，看谁被点亮</p>
       <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:12px">
@@ -315,11 +315,11 @@
       </div>
     </div>
     <div class="chips">
-      <span class="chip">AMX CPU 内核 + 异步 CPU-GPU 调度</span>
-      <span class="chip">Expert Deferral：专家延迟执行、两边重叠 → 吞吐 <b>+1.45×</b>，精度损失 ≤0.5%（论文口径）</span>
+      <span class="chip">候诊区调度优化（CPU 内核 + 异步调度）</span>
+      <span class="chip">专家延迟：专科医生晚到一步也不耽误导诊，两边并行 → 吞吐 <b>+1.45×</b>，精度损失 ≤0.5%（论文口径）</span>
       <span class="chip">llama.cpp 的 <b>--n-cpu-moe</b> 是这套思路的工程实现（我们实测用 36）</span>
     </div>
-    <div class="boundary"><b>用了 DeepSeek 哪些开源？</b>KTransformers 没拿 DeepSeek 的代码，它吃准的是两样开源红利：一是 DeepSeekMoE 结构（2024 年论文提出、V3 技术报告落地：1 个共享专家每 token 必跑 + 256 个路由专家选 8），冷热分明，切分才有干净刀口；二是 V3/R1 的 671B 权重公开，清华才能在一张 A100 + 双路至强上实测。AMX 内核、异步调度、Expert Deferral 是清华与趋境的原创。</div>
+    <div class="boundary"><b>和 DeepSeek 开源什么关系？</b>清华没拿 DeepSeek 的代码，吃的是两样开源红利：一是医院的分工结构是 DeepSeek 设计并写进论文的（1 位全科常驻 + 256 位专科选 8，DeepSeekMoE，2024 年提出、V3 落地），冷热分明，才切得干净；二是 V3/R1 的整套行李公开，清华才能拿真家伙实测。让候诊区运转顺畅的调度手艺，是清华与趋境自己的。</div>
     <div class="boundary"><b>一句话：</b>不要按层拆，按角色拆。睡觉的专家不配占贵显存——但从内存调专家比显存慢得多，这是空间换时间。</div>
   </section>
 
@@ -328,7 +328,7 @@
       <h2>合流：三层存储各放什么，代价在哪</h2>
       <p class="sec-sub">显存 / 内存 / SSD —— 越往下越大、越便宜、越慢</p>
     </div></div>
-    <p class="one-liner">两招叠加，再加一块辅助：DeepSeek 开源的 <b>Engram 条件记忆表</b>（n-gram 查表、不做矩阵乘法），天生能整表躺在 SSD 上按需读。三层就各就各位了。</p>
+    <p class="one-liner">两招叠加，再加一块辅助：DeepSeek 开源的 <b>Engram 记忆表</b>像一本大词典——不用背下来，查哪页翻哪页，所以整本可以放在仓库（SSD）里。三层就各就各位了。</p>
     <div class="demo">
       <p class="demo-title">动画 · 点「查一次表」，看硬盘里哪几行被读出来</p>
       <div class="chips" id="engramCtx"></div>
