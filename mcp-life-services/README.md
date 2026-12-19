@@ -61,7 +61,7 @@
 
 | 步骤 | 调的工具 | 结果 |
 |---|---|---|
-| 1. 查最近门店 | `query-nearby-stores`（城市+关键词） | 最近：贵阳小河龙湾万达餐厅，1.45 km，24h |
+| 1. 查最近门店 | `query-nearby-stores`（城市+关键词） | 最近：某某餐厅，约 1.5 km，24h |
 | 2. 看菜单 | `query-meals` | 110 个商品、14 个分类 |
 | 3. 领券 | `auto-bind-coupons` → `query-my-coupons` | 18 张到手（麦麦省） |
 | 4. 看外送能不能送 | `delivery-create-address` → `delivery-query-stores(beType=2)` | 地址建好；可送门店 = 只有那一家 |
