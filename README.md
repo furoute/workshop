@@ -47,6 +47,7 @@
 | **FreeVideo 本地部署实测** | 在 RTX 4060 8GB 笔记本上部署 OpenVDN VDN-H3（MiniMax H3）/ ComfyUI：从官方安装包与 SHA-256 校验、NVIDIA 580+ 驱动门槛、49.1GiB 模型自动换源下载，到 5 秒视频首测、显存与内存实测、常见故障修复，并附 ACP-lite 中英文 Demo 与山水首测样片 | FreeVideo / OpenVDN VDN-H3 / MiniMax H3 / ComfyUI / RTX 4060 8GB / 本地视频生成 / ACP-lite Demo | [`freevideo-local-deployment/`](freevideo-local-deployment/) |
 | **本地部署小模型，供 Agent 使用** | 把 9B 模型搬到自己的机器上给 agent 当"脑子"：三条运行时路线（Ollama 死 / llama-cpp-python 死 / llama.cpp 活）、预编译包部署、`--jinja` 是工具调用的唯一开关、客户端 `agent-default-model` 该改哪里、**假 Key / 断网 / 日志对账三招验真**、TTFT 0.07–4.1 s 与 TPS 40 的实测、十二轮能力边界、**Codex 接不上本地端点的协议根因** | 本地 LLM / llama.cpp / Qwen3.5-9B / 单卡 4060 8GB / Agent 自托管 | [`local-llm-for-agents/`](local-llm-for-agents/) |
 | **GitHub Actions 实测手记** | 在 furoute/acp-lite 上第一次试水 GitHub Actions：加一个 workflow 让 GitHub 云主机每次 push/PR 自动跑自测（81 项），run #1 红（路径错写成根目录）、run #2 25 秒变绿；含 workflow 全文、六条踩坑、免费额度与内网边界 | GitHub Actions / acp-lite / 自测上云 / 免费云主机 | [`github-actions/`](github-actions/) |
+| **生活服务 MCP 实测** | 想用 AI 直接点外卖、点奶茶、打车——把麦当劳 MCP 从拿 Token、查店、领券、算价到建单**完整跑了一遍**，最后卡在「支付链接只能麦当劳 App 打开」；另附瑞幸、滴滴、美团跑腿、飞猪、携程、电影票、奶茶五家的查证结果。结论：**能建单不算通，能付款才算通**——官方开放的是选品，不是收银台 | 生活服务 MCP / 麦当劳 / 瑞幸 / 滴滴 / 美团跑腿 / 支付跳 App / 脱裤子放屁 | [`mcp-life-services/`](mcp-life-services/) |
 
 ### Troubleshooting · 故障排查
 
