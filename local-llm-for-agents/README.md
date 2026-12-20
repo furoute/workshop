@@ -8,6 +8,9 @@
 >
 > **🆕 2026-12-12 更新：同一台 8GB 笔记本，跑起了 35B 的 Qwen4-35B-A3B，30 tok/s，五题横评 4 过 1 议。**
 > 详见 **[Qwen4-35B-A3B 本地部署与横评](Qwen4-35B-A3B.md)** —— 含「化整为零」技术路线（KTransformers / SOSP 2025 + Unsloth Dynamic）的来龙去脉。
+>
+> **🆕 2026-12-20 更新：Muse Glimmer 1.5（Meta，30B 稠密多模态）在 8GB 上试跑 —— 能用但慢（4~5 tok/s），五题只做完 2 题（第 3 题撑爆 32K 上下文）。**
+> 详见 **[Muse Glimmer 1.5 本地试跑](Muse-Glimmer-1.5.md)** —— 稠密 vs MoE 差别、5 个坑、同题横评对照。
 
 <img src="topology.png" width="100%" alt="三机分工拓扑图">
 
